@@ -152,7 +152,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         } else if model.drawer != nil {
             if kind == .insights { model.showToday() }
             model.copiedSummary = false
-            withAnimation(Motion.animation(Motion.drawer, reduceMotion: reduceMotion)) {
+            withAnimation(Motion.drawerOpen(reduceMotion: reduceMotion)) {
                 model.drawer = kind
             }
         } else {
@@ -193,7 +193,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         panelFrameBeforeDrawer = frame
         expandedFrame = expanded
 
-        withAnimation(Motion.animation(Motion.drawer, reduceMotion: reduceMotion)) {
+        withAnimation(Motion.drawerOpen(reduceMotion: reduceMotion)) {
             model.drawer = kind
         }
         panel.setFrame(expanded, display: true)
@@ -210,7 +210,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         panelFrameBeforeDrawer = nil
         expandedFrame = nil
 
-        withAnimation(Motion.animation(Motion.quick, reduceMotion: reduceMotion)) {
+        withAnimation(Motion.drawerClose(reduceMotion: reduceMotion)) {
             model.drawer = nil
         }
         panel.setFrame(restored, display: true)

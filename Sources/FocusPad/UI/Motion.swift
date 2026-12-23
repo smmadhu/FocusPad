@@ -12,6 +12,14 @@ enum Motion {
     static let ui = Animation.spring(response: 0.34, dampingFraction: 0.9)
     /// The drawer sliding out of the panel.
     static let drawer = Animation.spring(response: 0.36, dampingFraction: 0.92)
+    /// Drawer open/switch: the spring normally, a short cross-fade under Reduce Motion.
+    static func drawerOpen(reduceMotion: Bool) -> Animation {
+        reduceMotion ? .easeOut(duration: 0.08) : drawer
+    }
+    /// Drawer close: the quick spring normally, the same short cross-fade under Reduce Motion.
+    static func drawerClose(reduceMotion: Bool) -> Animation {
+        reduceMotion ? .easeOut(duration: 0.08) : quick
+    }
     /// The clock's progress line catching up to the latest tick.
     static let tick = Animation.linear(duration: 0.2)
     /// Chart bars and stat numbers settling after a day change.

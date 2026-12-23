@@ -62,6 +62,66 @@ struct StoreTests {
         #expect(store.loadSessions().isEmpty)
     }
 
+    @Test("A garbage focus.json opens as a blank default state (TC-27.2)")
+    func garbageFocusJson() throws {
+        let (store, dir) = tempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try "garbage".write(to: store.stateURL, atomically: true, encoding: .utf8)
+        #expect(store.loadState() == SessionState())
+        // The corrupt bytes stay untouched until the next save (open question #6, no .bak).
+        #expect(try String(contentsOf: store.stateURL, encoding: .utf8) == "garbage")
+        var state = store.loadState()
+        state.focus = "Fresh"
+        store.saveState(state)
+        #expect(store.loadState().focus == "Fresh")
+    }
+
+    @Test("A minimal v1 focus.json with only focus, detail and elapsed takes defaults (TC-27.5)")
+    func minimalV1StateUsesDefaults() throws {
+        let (store, dir) = tempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let v1 = """
+        {"focus":"V1 task","detail":"• v1 context","elapsed":42}
+        """
+        try v1.write(to: store.stateURL, atomically: true, encoding: .utf8)
+        let state = store.loadState()
+        #expect(state.focus == "V1 task")
+        #expect(state.detail == "• v1 context")
+        #expect(state.elapsed == 42)
+        #expect(state.mode == "stopwatch")
+        #expect(state.target == 1_500)
+        #expect(state.interruptions == 0)
+        #expect(state.runningSince == nil)
+        #expect(state.completedAt == nil)
+        #expect(state.noteID == nil)
+        #expect(state.updatedAt == 0)
+    }
+
+    @Test("Deleting or corrupting notes.json leaves an empty Sessions list (TC-27.4)")
+    func missingOrCorruptNotes() throws {
+        let (store, dir) = tempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let notes = [SavedNote(id: "1", title: "Keep", detail: "ctx", savedAt: 100)]
+        store.saveNotes(notes)
+        #expect(store.loadNotes() == notes)
+
+        try FileManager.default.removeItem(at: store.notesURL)
+        #expect(store.loadNotes().isEmpty)
+
+        try "garbage".write(to: store.notesURL, atomically: true, encoding: .utf8)
+        #expect(store.loadNotes().isEmpty)
+    }
+
+    @Test("Corrupt templates.json is reseeded with the three defaults")
+    func corruptTemplates() throws {
+        let (store, dir) = tempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try "garbage".write(to: store.templatesURL, atomically: true, encoding: .utf8)
+        let templates = store.loadTemplates()
+        #expect(templates.map(\.id) == ["tpl-deep", "tpl-review", "tpl-care"])
+        #expect(store.loadTemplates().count == 3)
+    }
+
     @Test("Sessions append as JSON lines and read back in order")
     func sessionsAppend() throws {
         let (store, dir) = tempStore()
