@@ -1,17 +1,13 @@
 # FocusPad
 
-A standalone macOS focus panel: one Task, its Context notes, and a Timer or Stopwatch in a
-small window that stays above every other window on every Space. Built with Swift 6 +
-SwiftUI/AppKit, no dependencies, no accounts, no network. Everything is stored locally as
-plain JSON.
+A small floating focus panel for macOS: one Task, its Context notes, and a Timer or Stopwatch
+in a window that stays above every other window, on every Space. Made for people who lose the
+thread when they switch between apps, chats and meetings, and who want quick notes tied to the
+work at hand.
 
-This is a clean v2 rebuild of the single-file AppKit Focus Pad — same feature set and the
-same on-disk data format (v1's `focus.json`, `sessions.jsonl`, `notes.json`,
-`templates.json` keep working), with its own **"Ink & Coral"** look: warm neutral charcoal
-(dark) or warm paper (light), clean sans-serif titles, a coral-red accent, an SF Mono
-instrument clock that turns coral while time is flowing, and a ledger-style Sessions/Insights
-drawer. Structured as a Swift Package (logic library + app + tests), with unit tests, an
-in-app self-test, and reproducible light/dark snapshots.
+- No account, no network, no tracking. Everything stays on your Mac as plain files.
+- Light and dark follow your Mac, including Increase Contrast and Reduce Motion.
+- Free and open source under the [MIT License](LICENSE).
 
 ## Demo
 
@@ -21,11 +17,8 @@ in-app self-test, and reproducible light/dark snapshots.
 
 Paused → start (the clock turns coral and the top edge fills) → log an interruption with the
 Interrupt button → Sessions drawer → Insights drawer → close → pause.
-Recorded from the real app with `tools/demo-gif.sh` (scripted `APP_DEMO=1` run).
 
 ## Screenshots
-
-Every state in both appearances (real captures, light and dark follow the Mac):
 
 **Focus panel — Timer running**
 
@@ -57,297 +50,151 @@ Every state in both appearances (real captures, light and dark follow the Mac):
 | --- | --- |
 | <img src="docs/images/insights-dark.png" width="660" alt="Insights drawer beside the panel, dark: 1h 23m focus, 3 sessions, 1 interruption, seven-day chart, today's sessions, Copy Summary"> | <img src="docs/images/insights-light.png" width="660" alt="Insights drawer beside the panel, light: 1h 23m focus, 3 sessions, 1 interruption, seven-day chart, today's sessions, Copy Summary"> |
 
+## Install
+
+Requires macOS 15 Sequoia or later.
+
+1. Download the latest `FocusPad-<version>.dmg` from
+   [Releases](https://github.com/smmadhu/FocusPad/releases/latest).
+2. Open the DMG and drag **FocusPad** into **Applications**.
+3. Open FocusPad from Applications or Spotlight. The panel appears at the top right of the
+   screen, and a timer icon appears in the menu bar. There is no Dock icon.
+4. Press **⌃⌥F** in any app to show or hide the panel.
+
+To update, download the new DMG and replace the app in Applications. Your notes and history
+are kept.
+
 ## Features
 
-- **Always-on-top floating panel** on every Space, including over full-screen apps, with no
-  Dock icon and no app switching. Show/hide from anywhere with **⌃⌥F**.
-- **One Task + Context**: a clean sans-serif Task title and a plain-text Context editor with
-  Markdown-ish styling (headings `# `, quotes `> `, bullets `• `/`- `, numbered `1. `,
-  checkboxes `☐ `/`[ ] `, `**bold**`, `*italic*`, `~~strikethrough~~`, `` `code` ``).
-  Lists are drawn as real controls over the plain text: coral bullet dots, coral numbered
-  markers, and bold rounded-square coral checkbox outlines (filled coral with a white SF
-  Symbol checkmark when checked; click to toggle, checked lines get a subtle strikethrough).
-- **Nested lists** (2 spaces per level, up to two levels): **Tab** nests an item and
-  switches its marker — bullets become `• ` → `◦ ` → `▪ `, numbered items become
-  `1. ` → `1a. `, `1b. ` → `i. `, `ii. `, and checkboxes stay checkboxes; sequence values
-  are derived from the siblings above, so children of `2.` start at `2a.`. **Shift-Tab**
-  (or Backspace right after the marker) moves an item back out and relabels it
-  (`1a.` → `2.`, `i.` → `1b.`). Return continues the sub-sequence (`1a.` → `1b.`, `i.` →
-  `ii.`), and on an empty nested item it outdents first. Shorthand (`- `, `[ ] `, …)
-  converts at any indent level.
-- **Stopwatch and Timer in one transport rail**: the compact row holds the mono clock, an
-  icon-only Mode toggle (Stopwatch / Timer), the Preset chip (5 / 15 / 25 / 50 / 90 min)
-  and the Start/Pause button. Start is an ink chip while resting and coral while time
-  is flowing; the clock turns coral too. A slim **progress edge** runs along the very
-  top of the panel — it fills with Timer progress, sweeps once a minute for the Stopwatch,
-  and hides while resting — so the clock never needs a hero block.
-- **Interruptions**: one click (or ⌘I) logs a distraction with a soft system tick sound
-  ("Tink"); the count is kept with the Session and shown in Insights in mustard, separate
-  from coral time.
-- **Format Bar** (`T` button or ⌥⌘,): heading cycler, bold, italic, strikethrough, code,
-  bullet / numbered / checklist. Heading replaces a list marker; numbered items and
-  checklists continue the sibling sequence.
-- **Sessions drawer** (⌘P): saved Sessions newest first as hairline rows with sans titles,
-  `+ New Session` (⇧⌘N), click to load, Delete. The open Session is tinted and badged.
-- **Insights drawer** (⌘H): a single ledger strip with FOCUS / SESSIONS / INTERRUPTIONS
-  totals for the chosen day, a seven-day bar chart (quiet ink columns, coral selected
-  day), that day's Sessions as hairline rows with a live row, `‹ Today ›` day stepping, and
-  **Copy Summary** as Markdown.
-- **Menu-bar item**: show the panel, start/pause, reset, Sessions, Insights, start a Template
-  (Deep Work · 50m, Code Review · 25m, Personal Care · stopwatch, plus your own via
-  **Save Current as Template**), a scrolling Task ticker beside the clock (display-synced at
-  the screen refresh rate, drawn at backing resolution so it stays crisp on Retina,
-  time-based 24 pt/s speed; honours Reduce Motion), Launch at Login, Send Feedback… (opens
-  the bug/feature-suggestion Google Form), Quit.
-- **Compact by default** (340 × 420, minimum 324 × 396) so it stays out of the way while
-  always on top — and the notes get the room the old hero block used to take. Drawers slide
-  out beside it and briefly grow a shorter panel to 536 pt, keeping the top edge, then
-  restore the exact panel frame on close. Resize from any edge or the **corner grip** (a
-  real 24 pt control: diagonal resize cursor, drags live in screen coordinates with no corner
-  feedback, steps aside while a drawer is open); the frame is remembered.
-- **Ink & Coral identity**: warm neutral charcoal dark mode,
-  warm neutral paper light mode, warm ink text, one coral-red accent for running / done /
-  live / selected, mustard only for interruptions. SF Pro sans for Task, headings and
-  drawer/session titles; SF Mono reserved as the instrument voice for the clock, stat
-  numbers and the `FOCUS` wordmark.
-- **Light and dark** follow the Mac, including Increase Contrast and Reduce Motion (static
-  live dot, fading drawer, no press scale, no clock roll, no pulse, no ticker).
+- **Always on top, never in the way**: the panel floats over every app and full-screen
+  window on every Space, without switching apps. Compact by default (340 × 420), resizable
+  from any edge or the corner grip, and it remembers where you put it.
+- **One Task + Context notes**: a Task title and a notes editor that autosaves as you type.
+  It understands light Markdown: headings, quotes, bullets, numbered lists, checkboxes,
+  **bold**, *italic*, ~~strikethrough~~ and `code`, with nested lists two levels deep.
+- **Stopwatch or Timer**: count up, or count down from 5, 15, 25, 50 or 90 minutes. A thin
+  coral line along the top of the panel shows progress, and a chime plays when a Timer ends.
+- **Interruptions**: one click or **⌘I** logs a distraction, so you can see how often you
+  were pulled away.
+- **Sessions**: every Task and its notes is saved as a Session you can reopen later.
+- **Insights**: focus time, Sessions and Interruptions per day, a seven-day chart, and a
+  Markdown summary you can copy into a standup note, journal or timesheet.
+- **Menu bar**: the time (and optionally the Task) beside the menu-bar icon, plus quick
+  controls and Templates for routines you repeat.
 
-## Usage
+## Using FocusPad
 
-### Install and open
+### The panel
 
-1. Build and install: `./build.sh --open` (see [Build and run](#build-and-run)). The app is
-   installed to `~/Applications/FocusPad.app` and opens the panel top-right of the screen.
-2. FocusPad lives in the menu bar (timer glyph) and has no Dock icon. Click the icon to open
-   its menu: **Show FocusPad**, **Sessions…**, **Insights…**, **Start / Pause**, **Reset
-   Session**, **Start Template ▸**, **Save Current as Template**, **Show Task in Menu Bar**,
-   **Launch at Login**, **Send Feedback…**, **Quit FocusPad**.
-3. Press **⌃⌥F** from any app to show or hide the panel. **Esc** closes an open drawer first,
-   then hides the panel; **⌘W** hides it directly.
+From top to bottom:
 
-### The panel, top to bottom
+1. **Header**: a status mark beside `FOCUS` (a pulsing coral dot while running, a pause
+   symbol when paused, a check when done), **Reset** ↺ and **Hide** ✕.
+2. **Transport rail**: the clock, the **Mode** toggle (Stopwatch / Timer), the **Preset**
+   chip (Timer only) and **Start / Pause**.
+3. **Task**: what you are working on.
+4. **Context**: your notes for this Session.
+5. **Footer**: **Sessions**, **Interrupt** (with its count), **Insights**, then a status line,
+   the word count, and `T` to show the Format Bar. Drag the bottom-right corner to resize.
 
-1. **Header** — the live mark and `FOCUS` wordmark, **Reset** (↺) and **Hide** (✕).
-   The live mark is a breathing coral dot while running, a pause glyph when paused, a check
-   when done, and a quiet ring when resting.
-2. **Transport rail** — the mono **clock**, the **Mode toggle** (stopwatch / timer icons;
-   hover for tooltips), the **Preset chip** (`25m` ▾, Timer only, with a check on the
-   current choice) and the round **Start / Pause** button. The thin line on the top edge of
-   the window is the **progress edge**.
-3. **Task** — what you are working on. Type and it saves itself.
-4. **Context** — your notes for this Session (plain text, styled as you type).
-5. **Format Bar** — appears under the Context when you press `T` or ⌥⌘,.
-6. **Footer** — quiet actions **Sessions**, **Interrupt** (with its count badge), **Insights**;
-   below them the status line ("Counting down · ⌘R to reset", "Paused · ⌘⏎ to resume",
-   "Done · ⌘⏎ starts again", or a brief "Saved"), the word count, and the `T` Format Bar toggle.
-   The bottom-right corner is the **resize grip**.
+### Writing notes
 
-### Writing Context
-
-- Type freely. **Return** starts a new line; headings (`# `, `## `, `### `) render bold;
-  `> ` makes a quote; shorthand `- ` / `* ` becomes a bullet, `[ ] ` / `- [ ] ` a checkbox,
-  `[x] ` a checked box, as soon as you type the space.
-- **Lists**: Return continues the same kind at the same level (`1.` → `2.`, `1a.` → `1b.`,
-  `i.` → `ii.`). **Tab** nests the item and changes its marker (`•` → `◦` → `▪`;
-  `1.` → `1a.` → `i.`; checkboxes stay checkboxes). **Shift-Tab** or Backspace right after
-  the marker moves it back out and relabels it (`1a.` → `2.`, `i.` → `1b.`). Return on an
-  empty nested item outdents it; Return on an empty top-level item ends the list.
-- **Checkboxes**: click the box to toggle ☐ / ☑; checked text dims and gets a light
-  strikethrough. Checkbox markers work at every level.
-- **Inline styles**: select text (or not) and use the Format Bar / Format menu:
-  heading cycler (`AA`), **Bold** `**…**`, *Italic* `*…*`, Strikethrough `~~…~~`,
-  `Code`. The Format Bar also has Bullet / Numbered / Checklist buttons that act on the
-  current line and continue the sibling sequence. `⌘⇧8` / `⌘⇧7` / `⌘⇧9` apply bullet /
-  numbered / checklist directly.
-- Wrapped list lines hang under the text column, not under the marker.
-- Everything autosaves; ⌘S forces a save and flashes "Saved" in the status line. The open
-  Session is also a saved note in the Sessions drawer as you type.
+- Shorthand converts as you type: `- ` or `* ` makes a bullet, `[ ] ` a checkbox, `[x] ` a
+  checked box, `1. ` a numbered list, `> ` a quote, `# ` / `## ` / `### ` a heading.
+- **Return** continues the list (`1.` → `2.`). Return on an empty item ends the list.
+- **Tab** nests an item (`•` → `◦` → `▪`, `1.` → `1a.` → `i.`). **Shift-Tab**, or Backspace
+  right after the marker, moves it back out.
+- Click a checkbox to tick it.
+- The **Format Bar** (`T` or ⌥⌘,) has buttons for heading, bold, italic, strikethrough,
+  code, bullets, numbered lists and checklists. **⌘⇧8 / ⌘⇧7 / ⌘⇧9** add a bullet, number or
+  checkbox to the current line.
+- Notes are saved automatically. **⌘S** saves at once and shows "Saved".
 
 ### Timer and Stopwatch
 
-- **Stopwatch** counts up from zero. **Timer** counts down from the Preset chip: 5, 15, 25,
-  50 or 90 minutes (pick another from the `25m` ▾ menu; choosing a Preset while paused resets
-  a Timer to full).
-- **Start / Pause**: the round button or **⌘⏎**. While running, the clock and Start button
-  turn coral and the progress edge fills (Timer) or sweeps each minute (Stopwatch).
-- **Done**: a Timer that reaches zero chimes and shows `00:00`, a full coral edge, a check
-  by FOCUS and "Done · ⌘⏎ starts again"; the Session is logged for Insights. Press Start
-  again or Reset to continue.
-- **Reset (⌘R)** logs a live Session of at least one second to Insights, then clears the Task,
-  Context, clock and interruption count for a fresh Session.
-- **Switch mode** (Stopwatch ↔ Timer): pauses the clock, logs the Session if it ran for 60
-  seconds or more, and resets elapsed time. Stopwatch keeps the Timer's Preset for later.
-- Logging a completed or reset Session updates the Sessions count in the footer and the
-  Insights drawer immediately.
+- **Stopwatch** counts up. **Timer** counts down from the Preset you pick on the chip.
+- **⌘⏎** or the round button starts and pauses. The clock turns coral while time is running.
+- When a Timer reaches zero it chimes, shows "Done", and logs the Session in Insights.
+  Press Start to go again.
+- **Reset (⌘R)** logs the current Session (if it ran at least a second) and clears the panel
+  for the next task. The notes stay available in Sessions.
+- Switching between Stopwatch and Timer logs the Session if it ran a minute or more, then
+  starts the clock from zero.
 
 ### Interruptions
 
-- Click **Interrupt** in the footer or press **⌘I** whenever you get pulled away. You hear a
-  soft system tick, feel a light haptic, and the mustard count badge next to Interrupt
-  increments (it shows from 1 up). Interruptions are stored on the Session; Reset and New
-  Session clear them for the next task. Insights totals them per day, and each Session row
-  shows a ⚡ count when it had any.
+Click **Interrupt** or press **⌘I** whenever something pulls you away. A soft tick plays and
+the count beside Interrupt goes up. The count is saved with the Session and shown in Insights.
 
-### Sessions drawer (⌘P)
+### Sessions (⌘P)
 
-- Click **Sessions** in the footer or press **⌘P**. The drawer slides out on whichever side
-  of the panel has room (left if the panel sits at the right of the screen) and the panel
-  stays where it is. Press ⌘P again, click ✕ or press Esc to close; the panel returns to its
-  exact size and place.
-- **+ New Session** (⇧⌘N) saves the current Session if it has tracked time, clears the panel
-  for a fresh task, and keeps the drawer open with the list refreshed.
-- **Load** a saved Session by clicking its row; the open Session is tinted coral and marked
-  **Active**. **Delete** removes a saved Session with its ✕ (if it was active, the panel
-  text stays but is no longer linked to a note).
-- The caption shows when the newest Session was auto-saved; the list has a small gutter so
-  the scrollbar never covers the ✕ buttons.
+- Opens beside the panel, on whichever side has room. Sessions are listed newest first.
+- Click a Session to reopen its Task and notes. The open one is marked **Active**.
+- **+ New Session (⇧⌘N)** logs the current Session and gives you a blank panel.
+- ✕ deletes a saved Session. Your Insights history is not affected.
 
-### Insights drawer (⌘H)
+### Insights (⌘H)
 
-- Click **Insights** or press **⌘H**. Use ‹ › to step to earlier days (› stops at today);
-  click the day label to jump back to Today.
-- **FOCUS / SESSIONS / INTERRUPTIONS** totals for the selected day (today includes the live
-  Session). **Sessions today** lists that day's Sessions newest first, with a coral live row
-  ("now" while running, "paused" while the clock is stopped), durations, and ⚡ interruption
-  counts.
-- The **seven-day chart** shows the last seven days; the selected day is the coral column.
-- **Copy Summary** copies a Markdown summary for the selected day to the clipboard and
-  briefly shows "Copied": totals plus one bullet per Session (time · Task · duration ·
-  interruptions).
+- **Focus**, **Sessions** and **Interruptions** for the selected day. Today includes the
+  Session that is running now.
+- ‹ › steps through earlier days. Click the date to jump back to Today.
+- The seven-day chart shows focus time per day.
+- **Copy Summary** copies the day as Markdown, ready to paste.
 
-### Menu bar, Templates and the Task ticker
+### Menu bar and Templates
 
-- The menu-bar item mirrors the essentials: Show FocusPad (⌃⌥F), Sessions (⌘P), Insights
-  (⌘H), Start / Pause, Reset Session, and Quit (⌘Q).
-- **Start Template ▸** loads a saved Template's Task, Context, Mode and Preset and starts it
-  right away: `Deep Work · 50m`, `Code Review · 25m`, `Personal Care · stopwatch`.
-  **Save Current as Template** adds the current Task/Context/Mode/Preset under the Task
-  name (or updates a Template with the same name) and adds it to the menu.
-- **Show Task in Menu Bar** (on by default): while a timer or stopwatch is running with a
-  long Task title, the title scrolls beside the time in the menu bar at display refresh
-  rate (24 pt/s). With Reduce Motion on, the title is shown truncated and static instead.
-- **Launch at Login** registers the app with macOS's login items.
-- **Send Feedback…** opens the Google Form for bug reports and feature suggestions in your
-  default browser.
-
-### Resizing, moving and appearance
-
-- Drag any edge of the panel (8 pt zone) or the **corner grip** (three diagonal strokes, with
-  the diagonal resize cursor) to resize. The top edge stays put when you drag the bottom,
-  the minimum is 324 × 396, the grip steps aside while a drawer is open, and the frame is
-  remembered for next launch.
-- Drag anywhere on the panel background to move it. The panel stays on every Space and
-  floats over full-screen apps. With the dock/menu auto-hide it sits below the menu bar.
-- Light or dark follows the Mac's appearance; Increase Contrast and Reduce Motion are
-  honoured. A saved frame from an older default size is replaced once on upgrade.
+- The menu-bar icon shows the running time, and the Task when **Show Task in Menu Bar** is
+  on. A long Task scrolls gently beside the time.
+- Its menu has Show FocusPad, Sessions, Insights, Start / Pause, Reset Session, Launch at
+  Login, Send Feedback…, and Quit.
+- **Start Template** starts a ready-made routine: Deep Work · 50m, Code Review · 25m, or
+  Personal Care · stopwatch. **Save Current as Template** adds your own from the panel.
 
 ### Keyboard shortcuts
 
 | Action | Shortcut |
 | --- | --- |
-| Show / hide panel | ⌃⌥F (global), or menu-bar item → Show FocusPad |
+| Show / hide panel (from any app) | ⌃⌥F |
 | Start / pause | ⌘⏎ |
-| Reset Session (archives if ≥ 1 s) | ⌘R |
+| Reset Session | ⌘R |
 | Log an interruption | ⌘I |
-| Save Note now | ⌘S |
-| New Session (saves current, clears) | ⇧⌘N |
-| Sessions drawer | ⌘P |
-| Insights drawer | ⌘H |
-| Format Bar | ⌥⌘, or the `T` button |
-| Hide panel | Esc (closes a drawer first), ⌘W |
-| Heading / Bold / Italic / Strikethrough / Code | Format menu or Format Bar |
+| Save now | ⌘S |
+| New Session | ⇧⌘N |
+| Sessions | ⌘P |
+| Insights | ⌘H |
+| Format Bar | ⌥⌘, |
 | Bullet / Numbered / Checklist line | ⌘⇧8 / ⌘⇧7 / ⌘⇧9 |
-| Nest a list item (sub-point) | Tab |
-| Move a list item one level out | ⇧Tab, or Backspace right after the marker |
-| Undo / Redo / Cut / Copy / Paste / Select All | ⌘Z / ⇧⌘Z / ⌘X / ⌘C / ⌘V / ⌘A |
+| Nest / un-nest a list item | Tab / ⇧Tab |
+| Close drawer, then hide panel | Esc |
+| Hide panel | ⌘W |
 | Quit | ⌘Q |
 
-Nested markers by level (2 spaces per level):
+## Your data
 
-| Kind | Level 0 | Level 1 | Level 2 |
-| --- | --- | --- | --- |
-| Bullet | `• ` filled dot | `◦ ` hollow ring | `▪ ` small square |
-| Numbered | `1. `, `2. ` | `1a. `, `1b. ` (parent number + letter) | `i. `, `ii. ` (lowercase roman) |
-| Checklist | `☐ ` / `☑ ` | `☐ ` / `☑ ` | `☐ ` / `☑ ` |
-| Heading / Quote | `# `… / `> ` | — | — |
+Everything is stored on your Mac in `~/Library/Application Support/FocusPad/`. Nothing is sent
+anywhere.
 
-### Data, backup and reset
+- **Back up** by copying that folder.
+- **Start fresh** by quitting FocusPad and moving the folder aside. It is created again on the
+  next launch.
+- **Uninstall** by quitting FocusPad, deleting it from Applications, and deleting that folder.
 
-Everything lives locally in `~/Library/Application Support/FocusPad/`:
+## Troubleshooting
 
-```text
-focus.json      current Task, Context, Mode, Preset, clock, interruptions
-sessions.jsonl  one SessionRecord per line (focus, detail, seconds, mode, target, interruptions, endedAt)
-notes.json      saved Sessions for the Sessions drawer, newest first (id, title, detail, savedAt)
-templates.json  menu-bar Templates (id, name, title, detail, mode, target, pinned)
-panel.pid       single-instance lock
-```
+- **⌃⌥F does nothing**: another app may use the same shortcut. Use the menu-bar icon →
+  Show FocusPad instead.
+- **No panel and no menu-bar icon**: FocusPad has no Dock icon. Check the menu bar's hidden
+  items, or open FocusPad again from Applications.
+- **Launch at Login doesn't stick**: make sure FocusPad is in the Applications folder, then
+  turn it on again from the menu-bar menu.
 
-- Back up or move your history by copying that folder. To start completely fresh, quit
-  FocusPad and move the folder aside; it is recreated on next launch.
-- UserDefaults store `PanelFrame` + `PanelFrameVersion` and `ShowTaskInMenuBar`.
-- If a v1 `FocusPadPro/` folder with notes exists, it is migrated once; legacy
-  `parking.json` items import into `notes.json`. v1 files are read as they are.
-- Launching a second copy just brings up the running panel (single instance).
+## Feedback
 
-### Troubleshooting
+Found a bug or have an idea? Use **Send Feedback…** in the menu-bar menu, or
+[open an issue](https://github.com/smmadhu/FocusPad/issues).
 
-- **⌃⌥F does nothing**: another app owns the shortcut. Use the menu-bar item → Show FocusPad
-  (the app logs a note when registration fails).
-- **Panel hidden and no menu-bar icon**: it is a menu-bar app (no Dock icon); check the menu
-  bar's hidden-items area or relaunch the app.
-- **Launch at Login didn't stick**: macOS requires the app to live in a stable location
-  (`~/Applications` or `/Applications`); toggle it from the menu-bar menu after moving it.
-- **Garbled main menu names**: only relevant while `FocusPad` owns the keyboard; press Esc
-  to hide the panel.
+## License
 
-## Build and run
-
-Requires macOS 15 or later and Swift 6.2 (Xcode 26 command-line tools).
-
-```sh
-./build.sh --open        # release build, sign (ad hoc or Apple Development), install to ~/Applications/FocusPad.app, open
-./build.sh --debug       # debug build, install
-```
-
-Useful flags: `--support-dir <path>` (use another data folder), `--notes` / `--stats` (open a
-drawer at launch), `--hidden` (start without showing the panel). `APP_DEMO=1` with
-`--support-dir` plays the scripted README demo.
-
-## Checks
-
-```sh
-swift test --scratch-path ~/Library/Developer/FocusPad/test-build   # FocusPadKit unit tests (62)
-./tools/selftest.sh      # 69 in-app checks on a fresh /tmp store; prints PASS/FAIL, exits 0 or 1
-./tools/snap.sh          # light + dark PNGs of every state → /tmp/FocusPad-shots
-./tools/grid-lint.sh     # flags raw spacing/size numbers off the 4 pt grid
-swift tools/check-layout.swift /tmp/FocusPad-shots/*-layout.json   # layout probes
-./tools/icon_review.sh   # renders every icon look (Default, Dark, Tinted, Clear, 32, 16) → /tmp/FocusPad-icon.png
-./tools/demo-gif.sh      # re-records docs/images/demo.gif from the real app (needs ffmpeg)
-```
-
-Snapshot states: `panel-timer`, `panel-stopwatch`, `panel-paused`, `panel-done`,
-`format-bar`, `panel-empty`, `sessions`, `sessions-empty`, `insights` (each light and dark;
-limit with `APP_SNAPSHOT_STATES=panel-timer,sessions ./tools/snap.sh`). The README images in
-`docs/images/` are copies of `panel-timer`, `panel-stopwatch`, `format-bar`, `sessions` and
-`insights` in both modes.
-
-## Layout
-
-```text
-FocusPad/
-├── Package.swift              Swift 6.2 package: FocusPadKit (logic) + FocusPad (app) + tests
-├── Info.plist.in              bundle id com.madhusm.focuspad, LSUIElement, macOS 15+
-├── build.sh                   swift build → .app bundle → icon → codesign → ~/Applications
-├── Icon/AppIcon.icon/         Icon Composer file (dial.svg + face.svg, coral automatic gradient)
-├── Resources/                 generated by tools/make_icon.sh (not committed)
-├── Sources/
-│   ├── FocusPadKit/           SessionState, SessionRecord/SavedNote/Template, TimerMath,
-│   │                          TimerEngine, Stats, ClockFormat/Humanize, MarkdownText, FocusStore
-│   └── FocusPad/              FocusPadApp, AppModel, Panel/, System/, UI/, SelfTest, Snapshot, Demo
-├── Tests/FocusPadKitTests/    62 Swift Testing tests for the Kit
-├── tools/                     build-time and verification scripts (+ demo-gif.sh)
-├── docs/images/               README screenshots (dark + light) and the demo GIF
-└── docs/images/               README screenshots (dark + light) and the demo GIF
-```
+FocusPad is free software under the [MIT License](LICENSE): you may use, copy, modify, merge,
+publish, distribute, sublicense and sell copies, as long as the copyright and license notice
+are kept.
