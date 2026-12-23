@@ -171,6 +171,7 @@ struct SectionLabel: View {
             .font(.sectionLabel)
             .tracking(1.4)
             .foregroundStyle(Palette.textTertiary)
+            .allowsHitTesting(false)
     }
 }
 
@@ -180,6 +181,7 @@ struct Hairline: View {
         Rectangle()
             .fill(Palette.hairline)
             .frame(height: 1)
+            .allowsHitTesting(false)
     }
 }
 
@@ -207,6 +209,7 @@ struct EmptyState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.section)
         .padding(.horizontal, Space.lg)
+        .allowsHitTesting(false)
     }
 }
 
@@ -220,6 +223,7 @@ struct DrawerHeader: View {
             Text(title)
                 .font(.drawerTitle)
                 .foregroundStyle(Palette.textPrimary)
+                .allowsHitTesting(false)
             Spacer(minLength: Space.sm)
             IconButton(symbol: "xmark", help: "Close \(title)", action: close)
         }

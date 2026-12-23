@@ -174,6 +174,22 @@ enum SelfTest {
         try? await Task.sleep(for: .milliseconds(250))
         let closedFrame = controller.panel.frame
         check("S-020 closing the drawer restores the Panel frame exactly", model.drawer == nil && abs(closedFrame.width - panelFrame.width) < 0.01 && abs(closedFrame.height - panelFrame.height) < 0.01 && abs(closedFrame.origin.x - panelFrame.origin.x) < 0.01 && abs(closedFrame.origin.y - panelFrame.origin.y) < 0.01, "panel \(panelFrame) closed \(closedFrame)")
+        // S-006 / TC-11.7: moving the window while a drawer is open carries over when it closes.
+        controller.handleDrawerRequest(.sessions)
+        try? await Task.sleep(for: .milliseconds(550))
+        let expandedFrame = controller.panel.frame
+        controller.panel.setFrame(expandedFrame.offsetBy(dx: 32, dy: -24), display: false)
+        controller.closeDrawer()
+        try? await Task.sleep(for: .milliseconds(250))
+        let shiftedFrame = controller.panel.frame
+        check(
+            "S-006 moving the Panel with a drawer open keeps its size and moves the restored Panel",
+            abs(shiftedFrame.width - panelFrame.width) < 0.01
+                && abs(shiftedFrame.height - panelFrame.height) < 0.01
+                && abs(shiftedFrame.origin.x - (panelFrame.origin.x + 32)) < 0.01
+                && abs(shiftedFrame.origin.y - (panelFrame.origin.y - 24)) < 0.01,
+            "panel \(panelFrame) restored \(shiftedFrame)")
+        controller.panel.setFrame(panelFrame, display: false)
         check("S-006 the default Panel is compact", Layout.defaultPanelSize.width <= 340 && Layout.defaultPanelSize.height <= 480)
         controller.panel.onEscape?()
         try? await Task.sleep(for: .milliseconds(150))

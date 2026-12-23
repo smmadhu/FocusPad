@@ -80,7 +80,11 @@ struct PanelView: View {
     }
 
     private var panelBackground: some View {
+        // The background is the window's drag surface: SwiftUI gestures move the window, since
+        // AppKit's background dragging does not reach through NSHostingView.
         LinearGradient(colors: [Palette.panelTop, Palette.panel], startPoint: .top, endPoint: .bottom)
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
     }
 }
 
@@ -97,6 +101,7 @@ struct PanelHeader: View {
                 .tracking(2.2)
                 .foregroundStyle(Palette.textSecondary)
                 .padding(.leading, Space.xs)
+                .allowsHitTesting(false)
             Spacer(minLength: Space.sm)
             IconButton(symbol: "arrow.counterclockwise", help: "Reset Session (⌘R)") {
                 model.resetSession()
@@ -147,6 +152,7 @@ struct LiveDot: View {
             }
         }
         .frame(width: 12, height: 12)
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
@@ -446,6 +452,7 @@ struct StatusRow: View {
                 .minimumScaleFactor(0.8)
                 .contentTransition(.opacity)
                 .animation(Motion.fade(reduceMotion: reduceMotion), value: statusText)
+                .allowsHitTesting(false)
                 .accessibilityLabel("Status")
                 .accessibilityValue(statusText)
             Spacer(minLength: Space.xs)
@@ -455,6 +462,7 @@ struct StatusRow: View {
                 .foregroundStyle(Palette.textTertiary)
                 .lineLimit(1)
                 .fixedSize()
+                .allowsHitTesting(false)
                 .accessibilityLabel("Word count")
             formatToggle
         }

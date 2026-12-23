@@ -12,11 +12,12 @@ struct PanelRootView: View {
             PanelView()
             drawerSlot(.right)
         }
-        .background(Palette.panel)
+        .background(Palette.panel.gesture(WindowDragGesture()))
         .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
-                .strokeBorder(Palette.hairlineStrong, lineWidth: 1))
+                .strokeBorder(Palette.hairlineStrong, lineWidth: 1)
+                .allowsHitTesting(false))
         .ignoresSafeArea()
     }
 
@@ -40,7 +41,7 @@ struct DrawerContainer: View {
 
     var body: some View {
         ZStack {
-            Palette.drawer
+            Palette.drawer.gesture(WindowDragGesture())
             switch kind {
             case .sessions:
                 SessionsDrawer()
@@ -53,6 +54,7 @@ struct DrawerContainer: View {
                 .fill(Palette.hairline)
                 .frame(width: 1)
                 .frame(maxHeight: .infinity)
+                .allowsHitTesting(false)
         }
     }
 }

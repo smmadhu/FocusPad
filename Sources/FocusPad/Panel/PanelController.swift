@@ -59,7 +59,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        panel.isMovableByWindowBackground = true
+        // Moving the panel by its background is handled by `WindowDragGesture` on the SwiftUI
+        // backgrounds: `isMovableByWindowBackground` is ignored for SwiftUI-hosted panels here.
+        panel.isMovableByWindowBackground = false
         panel.isReleasedWhenClosed = false
         panel.becomesKeyOnlyIfNeeded = false
         panel.acceptsMouseMovedEvents = true
