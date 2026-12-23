@@ -328,6 +328,17 @@ enum SelfTest {
         model.resetSession()
         try? await Task.sleep(for: .milliseconds(150))
         check("S-007 Reset returns the menu-bar glyph to its resting template", !menuBar.isGlyphActive)
+        let titles = menuBar.menuItemTitles
+        let feedbackIndex = titles.firstIndex(of: "Send Feedback…")
+        let quitIndex = titles.firstIndex(of: "Quit FocusPad")
+        check(
+            "S-007 the menu has Send Feedback… right before Quit FocusPad",
+            feedbackIndex != nil && quitIndex == feedbackIndex.map { $0 + 1 },
+            "\(titles)")
+        check(
+            "S-007 Send Feedback opens the Google Form",
+            menuBar.feedbackMenuItem?.action != nil && menuBar.feedbackMenuItem?.target === menuBar
+                && MenuBarController.feedbackURL.absoluteString == "https://docs.google.com/forms/d/e/1FAIpQLSc054vt1FGiY7tEfXOvoJ5nCJZ6Lb5Z6VJJcbZR8TXpv5jFzw/viewform?usp=publish-editor")
 
         // S-033: quit flushes the state, and a fresh store reads it back.
         model.setFocus("Persisted on quit")

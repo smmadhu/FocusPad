@@ -97,7 +97,8 @@ Every state in both appearances (real captures, light and dark follow the Mac):
   (Deep Work · 50m, Code Review · 25m, Personal Care · stopwatch, plus your own via
   **Save Current as Template**), a scrolling Task ticker beside the clock (display-synced at
   the screen refresh rate, drawn at backing resolution so it stays crisp on Retina,
-  time-based 24 pt/s speed; honours Reduce Motion), Launch at Login, Quit.
+  time-based 24 pt/s speed; honours Reduce Motion), Launch at Login, Send Feedback… (opens
+  the bug/feature-suggestion Google Form), Quit.
 - **Compact by default** (340 × 420, minimum 324 × 396) so it stays out of the way while
   always on top — and the notes get the room the old hero block used to take. Drawers slide
   out beside it and briefly grow a shorter panel to 536 pt, keeping the top edge, then
@@ -121,7 +122,7 @@ Every state in both appearances (real captures, light and dark follow the Mac):
 2. FocusPad lives in the menu bar (timer glyph) and has no Dock icon. Click the icon to open
    its menu: **Show FocusPad**, **Sessions…**, **Insights…**, **Start / Pause**, **Reset
    Session**, **Start Template ▸**, **Save Current as Template**, **Show Task in Menu Bar**,
-   **Launch at Login**, **Quit FocusPad**.
+   **Launch at Login**, **Send Feedback…**, **Quit FocusPad**.
 3. Press **⌃⌥F** from any app to show or hide the panel. **Esc** closes an open drawer first,
    then hides the panel; **⌘W** hides it directly.
 
@@ -227,6 +228,8 @@ Every state in both appearances (real captures, light and dark follow the Mac):
   long Task title, the title scrolls beside the time in the menu bar at display refresh
   rate (24 pt/s). With Reduce Motion on, the title is shown truncated and static instead.
 - **Launch at Login** registers the app with macOS's login items.
+- **Send Feedback…** opens the Google Form for bug reports and feature suggestions in your
+  default browser.
 
 ### Resizing, moving and appearance
 

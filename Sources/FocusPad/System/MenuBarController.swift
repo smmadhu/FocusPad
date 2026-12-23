@@ -24,6 +24,9 @@ enum LoginItem {
 /// Launch at Login, Quit) and the optional Task title ticker beside the clock.
 @MainActor
 final class MenuBarController: NSObject, NSMenuDelegate {
+    /// Where "Send Feedback…" sends bug reports and feature suggestions.
+    static let feedbackURL = URL(string: "https://docs.google.com/forms/d/e/1FAIpQLSc054vt1FGiY7tEfXOvoJ5nCJZ6Lb5Z6VJJcbZR8TXpv5jFzw/viewform?usp=publish-editor")!
+
     private let model: AppModel
     private let controller: PanelController
     private let statusItem: NSStatusItem
@@ -103,6 +106,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         add(to: menu, item: taskItem, action: #selector(toggleTaskFromMenu))
         add(to: menu, item: loginItem, action: #selector(toggleLoginFromMenu))
+        menu.addItem(.separator())
+
+        add(to: menu, title: "Send Feedback…", action: #selector(sendFeedbackFromMenu))
         menu.addItem(.separator())
 
         let quit = NSMenuItem(title: "Quit FocusPad", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -345,6 +351,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     // MARK: Test hooks (self-test on an isolated store)
 
+    /// Titles of the menu-bar items, in order, without separators.
+    var menuItemTitles: [String] {
+        menu.items.filter { !$0.isSeparatorItem }.map(\.title)
+    }
+
+    /// The "Send Feedback…" menu item.
+    var feedbackMenuItem: NSMenuItem? {
+        menu.items.first { $0.title == "Send Feedback…" }
+    }
+
     /// True while the display link is driving the ticker.
     var isTickerRunning: Bool { marqueeLink != nil }
     var tickerText: String { marqueeText }
@@ -402,6 +418,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func toggleLoginFromMenu() {
         LoginItem.toggle()
         updateMenuItems()
+    }
+
+    @objc private func sendFeedbackFromMenu() {
+        NSWorkspace.shared.open(Self.feedbackURL)
     }
 
     @objc private func saveTemplateFromMenu() {
