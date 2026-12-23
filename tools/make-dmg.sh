@@ -58,6 +58,7 @@ mount_dir=$(hdiutil attach "$work/rw.dmg" -readwrite -noverify -noautoopen 2>/de
 #    area is exactly the background picture (bounds add the 28 pt title bar).
 echo "make-dmg: laying out the window (Finder)"
 left=200; top=140
+layout_window() {
 osascript <<APPLESCRIPT
 tell application "Finder"
   tell disk "$volume"
@@ -84,6 +85,9 @@ tell application "Finder"
   end tell
 end tell
 APPLESCRIPT
+}
+# Finder on a fresh CI machine can time out on its first Apple event; try once more.
+layout_window || { echo "make-dmg: Finder layout failed, retrying" >&2; sleep 5; layout_window; }
 
 # Finder writes .DS_Store lazily; wait for it, then lock the layout down.
 for _ in {1..20}; do [[ -f "$mount_dir/.DS_Store" ]] && break; sleep 0.5; done
