@@ -52,7 +52,7 @@ Interrupt button → Sessions drawer → Insights drawer → close → pause.
 
 ## Install
 
-Requires macOS 15 Sequoia or later. FocusPad is signed and notarized by Apple.
+Requires macOS 15 Sequoia or later.
 
 ### Homebrew
 
@@ -72,12 +72,6 @@ brew install --cask smmadhu/tap/focuspad
 
 To update, download the new DMG and replace the app in Applications. Your notes and history
 are kept.
-
-### First launch
-
-1. Open FocusPad from Applications or Spotlight. The panel appears at the top right of the
-   screen, and a timer icon appears in the menu bar. There is no Dock icon.
-2. Press **⌃⌥F** in any app to show or hide the panel.
 
 ## Features
 
