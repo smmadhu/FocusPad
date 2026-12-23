@@ -20,3 +20,6 @@ Resources/AppIcon.icns
 /CLAUDE.md
 /docs/STORIES.md
 /design/
+
+# Release disk images from tools/make-dmg.sh
+/dist/
