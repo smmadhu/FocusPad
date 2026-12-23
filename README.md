@@ -52,17 +52,32 @@ Interrupt button → Sessions drawer → Insights drawer → close → pause.
 
 ## Install
 
-Requires macOS 15 Sequoia or later.
+Requires macOS 15 Sequoia or later. FocusPad is signed and notarized by Apple.
+
+### Homebrew
+
+```sh
+brew install --cask smmadhu/tap/focuspad
+```
+
+- Update: `brew upgrade --cask focuspad`
+- Uninstall: `brew uninstall --cask focuspad` (add `--zap` to also delete your notes and
+  history)
+
+### Download the DMG
 
 1. Download the latest `FocusPad-<version>.dmg` from
    [Releases](https://github.com/smmadhu/FocusPad/releases/latest).
 2. Open the DMG and drag **FocusPad** into **Applications**.
-3. Open FocusPad from Applications or Spotlight. The panel appears at the top right of the
-   screen, and a timer icon appears in the menu bar. There is no Dock icon.
-4. Press **⌃⌥F** in any app to show or hide the panel.
 
 To update, download the new DMG and replace the app in Applications. Your notes and history
 are kept.
+
+### First launch
+
+1. Open FocusPad from Applications or Spotlight. The panel appears at the top right of the
+   screen, and a timer icon appears in the menu bar. There is no Dock icon.
+2. Press **⌃⌥F** in any app to show or hide the panel.
 
 ## Features
 
@@ -177,7 +192,8 @@ anywhere.
 - **Back up** by copying that folder.
 - **Start fresh** by quitting FocusPad and moving the folder aside. It is created again on the
   next launch.
-- **Uninstall** by quitting FocusPad, deleting it from Applications, and deleting that folder.
+- **Uninstall** by quitting FocusPad, deleting it from Applications, and deleting that folder
+  (with Homebrew: `brew uninstall --zap --cask focuspad`).
 
 ## Troubleshooting
 
