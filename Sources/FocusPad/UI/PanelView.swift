@@ -257,15 +257,11 @@ struct PresetChip: View {
         let current = Presets.nearestMinutes(to: model.state.target)
         Menu {
             ForEach(Presets.minutes, id: \.self) { minutes in
-                Button {
-                    model.setPreset(minutes: minutes)
-                } label: {
-                    if minutes == current {
-                        Label("\(minutes) min", systemImage: "checkmark")
-                    } else {
-                        Text("\(minutes) min")
-                    }
-                }
+                Toggle("\(minutes) min", isOn: Binding(
+                    get: { current == minutes },
+                    set: { isOn in
+                        if isOn { model.setPreset(minutes: minutes) }
+                    }))
             }
         } label: {
             HStack(spacing: 2) {
