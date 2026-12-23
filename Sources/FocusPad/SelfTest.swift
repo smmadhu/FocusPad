@@ -153,6 +153,19 @@ enum SelfTest {
         check("S-030 the new Template takes the Task as its name", model.templates.last?.name == "Write release notes")
         check("S-030 Save Current as Template persists", store.loadTemplates().count == templatesBefore + 1)
         model.resetSession()
+        // TC-20.4 / TC-20.5: a Timer Template keeps its Preset, and saving again updates it case-insensitively.
+        model.setFocus("Standup")
+        model.setMode(.timer)
+        model.setPreset(minutes: 15)
+        let beforeStandup = model.templates.count
+        check("S-030 Save Current as Template stores the Timer Preset", model.saveCurrentAsTemplate() && model.templates.count == beforeStandup + 1 && model.templates.last?.durationLabel == "15m" && model.templates.last?.name == "Standup")
+        model.setPreset(minutes: 5)
+        check("S-030 saving the same Template again updates its Preset in place", model.saveCurrentAsTemplate() && model.templates.count == beforeStandup + 1 && model.templates.last?.durationLabel == "5m")
+        model.setFocus("STANDUP")
+        model.setPreset(minutes: 25)
+        check("S-030 Template matching ignores case", model.saveCurrentAsTemplate() && model.templates.count == beforeStandup + 1 && model.templates.last?.durationLabel == "25m" && store.loadTemplates().count == beforeStandup + 1)
+        model.resetSession()
+        check("S-030 an empty Panel saves no Template", !model.saveCurrentAsTemplate() && model.templates.count == beforeStandup + 1)
 
         // S-023 – S-026: Insights and Copy Summary.
         model.showToday()
@@ -311,7 +324,10 @@ enum SelfTest {
         model.toggleTimer()
         try? await Task.sleep(for: .milliseconds(350))
         check("S-031 pausing stops the ticker display link", !menuBar.isTickerRunning)
+        check("S-007 a paused Session keeps the coral glyph and its frozen time", menuBar.isGlyphActive && !model.isRunning && model.state.elapsed > 0)
         model.resetSession()
+        try? await Task.sleep(for: .milliseconds(150))
+        check("S-007 Reset returns the menu-bar glyph to its resting template", !menuBar.isGlyphActive)
 
         // S-033: quit flushes the state, and a fresh store reads it back.
         model.setFocus("Persisted on quit")

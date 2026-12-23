@@ -44,6 +44,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private var textWidthCache: (text: String, width: CGFloat)?
     private var lastRenderedSignature = ""
     private var lastRenderedTitle = ""
+    /// True while the status item wears the coral glyph (running, paused or Done).
+    private(set) var isGlyphActive = false
 
     private static let statusFont = NSFont.systemFont(ofSize: 13, weight: .medium)
     private static let timeAttributes: [NSAttributedString.Key: Any] = [
@@ -171,6 +173,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let hasValue = running || state.elapsed > 0 || state.completedAt != nil
         guard hasValue else {
             stopMarquee()
+            isGlyphActive = false
             let signature = "idle"
             if force || signature != lastRenderedSignature {
                 lastRenderedSignature = signature
@@ -187,6 +190,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let wantsMarquee = showTask && running && !reduceMotion && taskWidth(state.focus) > Layout.tickerViewport
 
         if wantsMarquee {
+            isGlyphActive = true
             if marqueeText != state.focus {
                 marqueeText = state.focus
                 marqueeOffset = 0
@@ -205,10 +209,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         } else {
             stopMarquee()
             marqueeText = ""
+            // Running, paused and Done all wear the coral glyph; only the resting idle state is a template.
+            let active = running || state.completedAt != nil || state.elapsed > 0
+            isGlyphActive = active
             let signature = "static|\(showTask)|\(running)|\(state.completedAt != nil)|\(state.mode)"
             if signature != lastRenderedSignature || force {
                 lastRenderedSignature = signature
-                button.image = Self.statusIcon(active: running || state.completedAt != nil)
+                button.image = Self.statusIcon(active: active)
                 button.imagePosition = .imageLeft
             }
             let fullTitle = "  " + title
