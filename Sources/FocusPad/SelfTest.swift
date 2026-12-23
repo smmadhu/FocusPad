@@ -41,6 +41,20 @@ enum SelfTest {
         let store = model.store
 
         // S-002: Task and Context autosave, and the active Session follows the text.
+        let editorView = FocusTextView(frame: .zero)
+        editorView.configure()
+        check(
+            "S-002 the Context editor leaves typed punctuation and spacing alone",
+            !editorView.isAutomaticQuoteSubstitutionEnabled && !editorView.isAutomaticDashSubstitutionEnabled
+                && !editorView.isAutomaticTextReplacementEnabled && !editorView.isAutomaticSpellingCorrectionEnabled)
+        check(
+            "S-002 typing a second space keeps both spaces (no smart period substitution)",
+            FocusTextView.insertionReplacingDoubleSpacePeriod(
+                ". ", replacementRange: NSRange(location: 5, length: 1), in: "alpha ", isSpaceKeyPress: true) == "  "
+                && FocusTextView.insertionReplacingDoubleSpacePeriod(
+                    ".", replacementRange: NSRange(location: 0, length: 0), in: "alpha", isSpaceKeyPress: false) == nil
+                && FocusTextView.insertionReplacingDoubleSpacePeriod(
+                    ". ", replacementRange: NSRange(location: 5, length: 1), in: "alpha ", isSpaceKeyPress: false) == nil)
         model.setFocus("Ship the rebuild")
         model.setDetail("• First step\n☐ Verify it")
         try? await Task.sleep(for: .milliseconds(500))

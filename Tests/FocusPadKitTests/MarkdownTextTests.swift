@@ -14,6 +14,8 @@ struct MarkdownTextTests {
         #expect(MarkdownText.marker(ofLine: "☐ todo") == LineMarker(length: 2, kind: .checkbox, checked: false))
         #expect(MarkdownText.marker(ofLine: "☑ done") == LineMarker(length: 2, kind: .checkbox, checked: true))
         #expect(MarkdownText.marker(ofLine: "[ ] todo") == LineMarker(length: 4, kind: .checkbox, checked: false))
+        #expect(MarkdownText.marker(ofLine: "- [ ] todo") == LineMarker(length: 6, kind: .checkbox, checked: false))
+        #expect(MarkdownText.marker(ofLine: "* [x] done") == LineMarker(length: 6, kind: .checkbox, checked: true))
         #expect(MarkdownText.marker(ofLine: "12. twelve") == LineMarker(length: 4, kind: .numbered, number: 12, sequence: 12))
         #expect(MarkdownText.marker(ofLine: "> quote") == LineMarker(length: 2, kind: .quote))
         #expect(MarkdownText.marker(ofLine: "# H1") == LineMarker(length: 2, kind: .heading(1)))
@@ -223,6 +225,12 @@ struct MarkdownTextTests {
 
         let legacy = try #require(MarkdownText.toggleCheckbox(at: 0, in: "[ ] legacy"))
         #expect(legacy.applying(to: "[ ] legacy") == "☑ legacy")
+
+        // Pasted Markdown checklists ("- [ ] ", "* [x] ") render and toggle like the rendered markers.
+        let pasted = try #require(MarkdownText.toggleCheckbox(at: 0, in: "- [ ] pasted"))
+        #expect(pasted.applying(to: "- [ ] pasted") == "☑ pasted")
+        let pastedDone = try #require(MarkdownText.toggleCheckbox(at: 0, in: "* [x] pasted"))
+        #expect(pastedDone.applying(to: "* [x] pasted") == "☐ pasted")
     }
 
     @Test("Checkboxes toggle at nested levels")
@@ -247,6 +255,11 @@ struct MarkdownTextTests {
         #expect(!MarkdownText.isCheckboxMarker(at: 2, in: "☐ item"))
         #expect(!MarkdownText.isCheckboxMarker(at: 0, in: "• item"))
         #expect(MarkdownText.isCheckboxMarker(at: 4, in: "abc\n☑ done"))
+        // Every character of a multi-character marker (including pasted "- [ ] ") is clickable.
+        #expect(MarkdownText.isCheckboxMarker(at: 1, in: "☐ item"))
+        #expect(MarkdownText.isCheckboxMarker(at: 2, in: "- [ ] todo"))
+        #expect(MarkdownText.isCheckboxMarker(at: 5, in: "- [ ] todo"))
+        #expect(!MarkdownText.isCheckboxMarker(at: 6, in: "- [ ] todo"))
     }
 
     // MARK: Typing
@@ -296,6 +309,8 @@ struct MarkdownTextTests {
 
         #expect(MarkdownText.newlineContinuation(in: "# Heading", cursor: 9) == nil)
         #expect(MarkdownText.newlineContinuation(in: "plain", cursor: 5) == nil)
+        let pastedCheckbox = MarkdownText.newlineContinuation(in: "- [ ] task", cursor: 10)!
+        #expect(pastedCheckbox.applying(to: "- [ ] task") == "- [ ] task\n☐ ")
 
         let middle = MarkdownText.newlineContinuation(in: "• onetwo", cursor: 5)!
         #expect(middle.applying(to: "• onetwo") == "• one\n• two")
@@ -373,7 +388,7 @@ struct MarkdownTextTests {
     @Test("Tab nests bullets and switches the glyph per level")
     func indentBullets() throws {
         let text = "• one\n• two"
-        var selection = NSRange(location: 11, length: 0) // on "• two"
+        let selection = NSRange(location: 11, length: 0) // on "• two"
         let first = try #require(MarkdownText.indent(in: text, selection: selection))
         let level1 = first.applying(to: text)
         #expect(level1 == "• one\n  ◦ two")

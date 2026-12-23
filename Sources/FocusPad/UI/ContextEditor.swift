@@ -304,9 +304,40 @@ final class FocusTextView: NSTextView {
         ]
     }
 
+    /// macOS smart punctuation can turn a second typed space after a word into `". "` (system
+    /// "Add period with double-space"). In a notes editor double spaces are content, so when a
+    /// space key press arrives as that replacement, keep the two spaces instead.
+    nonisolated static func insertionReplacingDoubleSpacePeriod(
+        _ string: Any, replacementRange: NSRange, in text: String, isSpaceKeyPress: Bool
+    ) -> String? {
+        guard isSpaceKeyPress, (string as? String) == ". ", replacementRange.length == 1,
+              replacementRange.location >= 0,
+              replacementRange.location < (text as NSString).length,
+              (text as NSString).character(at: replacementRange.location) == 0x20
+        else { return nil }
+        return "  "
+    }
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        let event = NSApp.currentEvent
+        let isSpaceKeyPress = event?.type == .keyDown && event?.keyCode == 49
+        if let replacement = Self.insertionReplacingDoubleSpacePeriod(
+            string, replacementRange: replacementRange, in: self.string, isSpaceKeyPress: isSpaceKeyPress
+        ) {
+            super.insertText(replacement, replacementRange: replacementRange)
+            return
+        }
+        super.insertText(string, replacementRange: replacementRange)
+    }
+
     // MARK: Key handling
 
     override func doCommand(by selector: Selector) {
+        // Let the input method handle keys while it is composing marked text.
+        guard !hasMarkedText() else {
+            super.doCommand(by: selector)
+            return
+        }
         if selector == #selector(NSResponder.insertNewline(_:)) { handleNewline(); return }
         if selector == #selector(NSResponder.deleteBackward(_:)) { handleBackspace(); return }
         if selector == #selector(NSResponder.insertTab(_:)) { handleIndent(); return }
@@ -315,10 +346,18 @@ final class FocusTextView: NSTextView {
     }
 
     override func insertTab(_ sender: Any?) {
+        guard !hasMarkedText() else {
+            super.insertTab(sender)
+            return
+        }
         handleIndent()
     }
 
     override func insertBacktab(_ sender: Any?) {
+        guard !hasMarkedText() else {
+            super.insertBacktab(sender)
+            return
+        }
         handleOutdent()
     }
 
@@ -374,7 +413,7 @@ final class FocusTextView: NSTextView {
 
     /// `- ` and `* ` become a bullet, `[ ] ` and `- [ ] ` become a checkbox, as you type.
     private func convertTypedMarker() {
-        guard selectedRange().length == 0 else { return }
+        guard !hasMarkedText(), selectedRange().length == 0 else { return }
         let cursor = selectedRange().location
         guard let edit = MarkdownText.typingConversion(in: string, cursor: cursor) else { return }
         apply(edit)

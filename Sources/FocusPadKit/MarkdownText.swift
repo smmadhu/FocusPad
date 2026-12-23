@@ -226,19 +226,23 @@ public enum MarkdownText {
         let rest = ns.substring(from: min(spaces, ns.length))
         let level = min(maxLevel, indentLength / indentWidth)
 
+        // Markdown-ish checkboxes first, so "- [ ] " and "* [x] " (typed or pasted) win over
+        // the bullet shorthands "- " and "* ".
+        let checkboxes: [(String, Bool)] = [
+            ("☑ ", true), ("☐ ", false), ("[x] ", true), ("[X] ", true), ("[ ] ", false),
+            ("- [x] ", true), ("- [X] ", true), ("- [ ] ", false),
+            ("* [x] ", true), ("* [X] ", true), ("* [ ] ", false),
+        ]
+        for (glyph, checked) in checkboxes where rest.hasPrefix(glyph) {
+            return LineMarker(
+                length: (glyph as NSString).length, indentLength: indentLength, kind: .checkbox, checked: checked)
+        }
+
         for glyph in bulletGlyphs where rest.hasPrefix(glyph) {
             return LineMarker(length: (glyph as NSString).length, indentLength: indentLength, kind: .bullet)
         }
         if rest.hasPrefix("- ") || rest.hasPrefix("* ") {
             return LineMarker(length: 2, indentLength: indentLength, kind: .bullet)
-        }
-
-        let checkboxes: [(String, Bool)] = [
-            ("☑ ", true), ("☐ ", false), ("[x] ", true), ("[X] ", true), ("[ ] ", false),
-        ]
-        for (glyph, checked) in checkboxes where rest.hasPrefix(glyph) {
-            return LineMarker(
-                length: (glyph as NSString).length, indentLength: indentLength, kind: .checkbox, checked: checked)
         }
 
         if indentLength == 0 {
@@ -517,7 +521,8 @@ public enum MarkdownText {
         let lineRange = ns.lineRange(for: NSRange(location: index, length: 0))
         let line = ns.substring(with: lineRange)
         guard let marker = marker(ofLine: line), marker.kind == .checkbox else { return false }
-        return index == lineRange.location + marker.indentLength
+        let markerStart = lineRange.location + marker.indentLength
+        return index >= markerStart && index < markerStart + marker.length
     }
 
     // MARK: Typing rules
