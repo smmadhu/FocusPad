@@ -230,9 +230,12 @@ final class AppModel {
         let timestamp = Date().timeIntervalSince1970
         if let id = state.noteID, let index = stored.firstIndex(where: { $0.id == id }) {
             guard stored[index].title != cleanTitle || stored[index].detail != detail else { return }
-            stored[index].title = cleanTitle
-            stored[index].detail = detail
-            stored[index].savedAt = timestamp
+            var updated = stored.remove(at: index)
+            updated.title = cleanTitle
+            updated.detail = detail
+            updated.savedAt = timestamp
+            // The list is newest first; keep the saved time and the row order in step.
+            stored.insert(updated, at: 0)
         } else {
             let note = SavedNote(id: UUID().uuidString, title: cleanTitle, detail: detail, savedAt: timestamp)
             stored.insert(note, at: 0)

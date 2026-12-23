@@ -170,19 +170,10 @@ struct SessionRow: View {
     }
 
     static func plainLine(_ line: String) -> String {
-        var text = line.trimmingCharacters(in: .whitespaces)
-        for marker in ["• ", "◦ ", "▪ ", "☐ ", "☑ ", "- ", "* ", "> ", "# ", "## ", "### "] where text.hasPrefix(marker) {
-            text = String(text.dropFirst(marker.count))
-        }
-        // Numbered item: strip a leading "12. " or "1a. " / "ii. ".
-        let digits = text.prefix(while: \.isNumber)
-        if !digits.isEmpty {
-            let rest = text.dropFirst(digits.count)
-            let letters = rest.prefix(while: { $0.isLetter })
-            let afterLetters = rest.dropFirst(letters.count)
-            if afterLetters.hasPrefix(". ") {
-                text = String(afterLetters.dropFirst(2))
-            }
+        var text = line
+        if let marker = MarkdownText.marker(ofLine: line) {
+            let ns = line as NSString
+            text = ns.substring(from: min(ns.length, marker.indentLength + marker.length))
         }
         return text.trimmingCharacters(in: .whitespaces)
     }

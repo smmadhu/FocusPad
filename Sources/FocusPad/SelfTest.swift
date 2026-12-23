@@ -112,9 +112,27 @@ enum SelfTest {
             model.loadNote(target)
             check("S-020 loading a Session fills Task and Context", model.state.focus == "Ship the rebuild" && model.state.detail.contains("First step"))
             check("S-020 the loaded Session is the active one", model.activeNoteID == target.id)
+            let notesBeforeEdit = model.notes.count
+            model.setDetail(model.state.detail + "\n• edited older Session")
+            try? await Task.sleep(for: .milliseconds(450))
+            check("S-020 editing an older Session keeps the list newest first",
+                  model.notes.first?.id == target.id && model.notes.count == notesBeforeEdit
+                    && store.loadNotes().first?.id == target.id,
+                  "first \(String(describing: model.notes.first?.id)) count \(model.notes.count) expected \(notesBeforeEdit)")
         } else {
             check("S-020 loading a Session fills Task and Context", false, "missing saved note")
         }
+        check("S-020 Session previews strip every list marker",
+              SessionRow.plainLine("    i. nested roman") == "nested roman"
+                && SessionRow.plainLine("    ii. next roman") == "next roman"
+                && SessionRow.plainLine("  ◦ nested bullet") == "nested bullet"
+                && SessionRow.plainLine("  1a. letter child") == "letter child"
+                && SessionRow.plainLine("12. numbered") == "numbered"
+                && SessionRow.plainLine("  ☐ nested check") == "nested check"
+                && SessionRow.plainLine("> quoted") == "quoted"
+                && SessionRow.plainLine("## Heading") == "Heading"
+                && SessionRow.plainLine("plain text") == "plain text",
+              "roman \(SessionRow.plainLine("    i. nested roman")) letter \(SessionRow.plainLine("  1a. letter child"))")
 
         // S-022: Delete a Session.
         if let target = model.notes.first(where: { $0.title == "Ship the rebuild" }) {
@@ -217,6 +235,15 @@ enum SelfTest {
         check("S-001 Esc hides the Panel when no drawer is open", !controller.panel.isVisible)
         controller.showPanel()
         check("S-001 the Panel shows again", controller.panel.isVisible)
+        // S-020 / TC-11.11: the menu-bar Sessions… action opens the hidden Panel with the drawer.
+        controller.hidePanel()
+        controller.handleDrawerRequest(.sessions)
+        try? await Task.sleep(for: .milliseconds(450))
+        check("S-020 Sessions opens the hidden Panel with the Sessions drawer",
+              controller.panel.isVisible && model.drawer == .sessions,
+              "visible \(controller.panel.isVisible) drawer \(String(describing: model.drawer))")
+        controller.closeDrawer()
+        try? await Task.sleep(for: .milliseconds(250))
 
         // S-006: the corner grip drags to resize the window live (right widens, down makes it taller).
         controller.prepareForSnapshot()
