@@ -57,8 +57,13 @@ Requires macOS 15 Sequoia or later.
 ### Homebrew
 
 ```sh
+brew tap smmadhu/tap
+brew trust --tap smmadhu/tap
 brew install --cask smmadhu/tap/focuspad
 ```
+
+`brew trust` is needed once, because Homebrew only loads casks from other people's taps after
+you trust them.
 
 - Update: `brew upgrade --cask focuspad`
 - Uninstall: `brew uninstall --cask focuspad` (add `--zap` to also delete your notes and
