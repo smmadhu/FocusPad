@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.madhusm.focuspad</string>
+<key>CFBundleIdentifier</key><string>com.smmadhu.focuspad</string>
 <key>CFBundleName</key><string>FocusPad</string>
 <key>CFBundleDisplayName</key><string>FocusPad</string>
 <key>CFBundleExecutable</key><string>FocusPad</string>
@@ -16,5 +16,5 @@
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>NSHumanReadableCopyright</key><string>© 2026 FocusPad</string>
+<key>NSHumanReadableCopyright</key><string></string>
 </dict></plist>

@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Notification.Name {
     /// Posted when the corner grip finishes a drag, so the controller can save the new frame.
-    static let panelResizeEnded = Notification.Name("com.madhusm.focuspad.panelResizeEnded")
+    static let panelResizeEnded = Notification.Name("com.smmadhu.focuspad.panelResizeEnded")
 }
 
 /// The draggable resize corner at the bottom-right of the panel.

@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var retained: AppDelegate?
 
     /// Posted by a second copy of the app so the running copy shows its panel instead.
-    private static let showNotification = Notification.Name("com.madhusm.focuspad.show")
+    private static let showNotification = Notification.Name("com.smmadhu.focuspad.show")
 
     private(set) var model: AppModel!
     private(set) var controller: PanelController!
